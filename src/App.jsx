@@ -132,7 +132,7 @@ function Portal({ session }) {
             <button className="btn sm" onClick={signOut}><Icon n="out" size={16} /> Sign out</button>
           </div>
         </nav>
-        <main className="main" onClick={() => menu && setMenu(false)}>
+        <main className={'main' + (r.id === 'site' ? ' wide' : '')} onClick={() => menu && setMenu(false)}>
           {r.needsClient && !clientId ? <PickClient /> : <View key={r.id + clientId} />}
         </main>
       </div>

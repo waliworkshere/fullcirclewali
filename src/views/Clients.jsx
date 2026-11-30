@@ -157,8 +157,8 @@ function ClientForm({ c, members, onClose, onDone }) {
       )}
       {id && (
         <div className="stack" style={{ borderTop: '1px solid var(--line)', paddingTop: 16 }}>
-          <h3>Marker snippet for their website</h3>
-          <p className="small muted" style={{ margin: 0 }}>Paste once on every page of the site (Wix: Settings → Custom Code → All pages → Body – end). Visitors never see it; it only lets this portal show the live site with marker dots.</p>
+          <h3>Optional: exact-dot snippet for their website</h3>
+          <p className="small muted" style={{ margin: 0 }}>Marking works without it. Paste this once before <code>&lt;/body&gt;</code> on every page and dots will stick to the exact element and follow scrolling. Visitors never see it.</p>
           <pre className="code">{SNIPPET}</pre>
         </div>
       )}

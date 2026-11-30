@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { sb } from '../supabase.js'
 import { useApp, useRows, Chip, REQ_STATUS, CATEGORIES, PRIORITIES, cap, report, toast, safeUrl, Icon } from '../lib.jsx'
-import { Screenshots } from './Markup.jsx'
 
 export const WIDGET_SRC = `${location.origin}/fcw-widget.js`
 export const SNIPPET = `<script src="${WIDGET_SRC}" defer></script>`
@@ -20,37 +19,20 @@ const pathOf = (u) => { try { const x = new URL(u); return x.pathname === '/' ? 
 const OPEN = ['submitted', 'in_progress', 'review']
 const VIEWPORTS = [['desktop', 'Desktop', '100%'], ['tablet', 'Tablet', '820px'], ['mobile', 'Phone', '390px']]
 
-/* ---------- wrapper: live site first, screenshots as a fallback ---------- */
+/* ---------- the client's live website, full width ---------- */
 export default function Site() {
   const { client, isAdmin } = useApp()
-  const [tab, setTab] = useState(safeUrl(client?.site_url) ? 'live' : 'shots')
-  return (
-    <>
-      <div className="head">
-        <div>
-          <div className="eyebrow">{client?.company}</div>
-          <h1>Your site — point at what to change</h1>
-          <p className="muted" style={{ margin: '8px 0 0', maxWidth: '64ch' }}>
-            Use your website as normal. When you spot something, switch on <b>Mark changes</b>, click it, and tell us what to do. Your dots stay as drafts until you send them.
-          </p>
-        </div>
-        <div className="tabs" style={{ minWidth: 260 }}>
-          <button className={tab === 'live' ? 'on' : ''} onClick={() => setTab('live')}>Live site</button>
-          <button className={tab === 'shots' ? 'on' : ''} onClick={() => setTab('shots')}>Screenshots</button>
-        </div>
+  if (!safeUrl(client?.site_url)) {
+    return (
+      <div className="card stack" style={{ maxWidth: 620 }}>
+        <h2>{isAdmin ? 'Add this client’s website first' : 'Your site isn’t connected yet'}</h2>
+        <p className="muted" style={{ margin: 0 }}>
+          {isAdmin ? 'Open Clients & access → Edit and fill in Website.' : 'The FCW team is setting this up. Meanwhile you can send a request from Change requests.'}
+        </p>
       </div>
-      {tab === 'live' ? (
-        safeUrl(client?.site_url) ? <LiveSite key={client.id} /> : (
-          <div className="card stack" style={{ maxWidth: 620 }}>
-            <h2>{isAdmin ? 'Add this client’s website first' : 'Your site isn’t connected yet'}</h2>
-            <p className="muted" style={{ margin: 0 }}>
-              {isAdmin ? 'Open Clients & access → Edit, and fill in Website. Then add the marker snippet to the site.' : 'The FCW team is setting this up. Meanwhile you can use Screenshots, or send a request from Change requests.'}
-            </p>
-          </div>
-        )
-      ) : <Screenshots embedded />}
-    </>
-  )
+    )
+  }
+  return <LiveSite key={client.id} />
 }
 
 function LiveSite() {
@@ -91,7 +73,7 @@ function LiveSite() {
 
   const target = () => { try { return new URL(cur.url || src).origin } catch { return '*' } }
   const send = (msg) => { try { frame.current?.contentWindow?.postMessage(msg, target()) } catch {} }
-  const pinPayload = () => (showPins ? here : []).map((r) => ({
+  const pinPayload = () => (showPins ? here.filter((r) => r.selector || r.page_x != null) : []).map((r) => ({
     id: r.id, n: numbered[r.id], status: r.status, title: r.title, selector: r.selector, ox: r.ox, oy: r.oy, page_x: r.page_x, page_y: r.page_y,
   }))
 
@@ -142,60 +124,106 @@ function LiveSite() {
     const { error } = await sb.from('fcw_requests').update({ status: 'submitted' }).in('id', ids)
     if (report(error, `${ids.length} change${ids.length > 1 ? 's' : ''} sent to FCW`)) reload()
   }
+  // Without the snippet we can't see inside the site, so a click layer over it records where on screen they clicked.
+  const exact = connected === true
+  const overlayPins = here.filter((r) => !r.selector && r.page_x == null && r.x != null)
+  const onOverlayClick = (e) => {
+    if (e.target.closest('.pop') || e.target.closest('.ov-pin')) return
+    const box = e.currentTarget.getBoundingClientRect()
+    const cx = e.clientX - box.left
+    const cy = e.clientY - box.top
+    setActive(null)
+    setDraft({
+      page_url: cur.url || src, cx, cy, overlay: true,
+      x: +((cx / box.width) * 100).toFixed(2), y: +((cy / box.height) * 100).toFixed(2), viewport_w: Math.round(box.width),
+    })
+  }
   const width = VIEWPORTS.find((v) => v[0] === vp)[2]
   const activeReq = reqs.find((r) => r.id === active)
 
+  const [panel, setPanel] = useState(false)
+  const [passScroll, setPassScroll] = useState(false)
+  const wheelT = useRef(null)
+  // Let the mouse wheel reach the site while marking: briefly let events fall through the click layer.
+  const onWheel = () => { setPassScroll(true); clearTimeout(wheelT.current); wheelT.current = setTimeout(() => setPassScroll(false), 450) }
+  useEffect(() => { if (active) setPanel(true) }, [active])
+
   return (
     <>
-      <div className="live">
-        <div className="stage live-stage">
-          <div className="stage-bar">
-            <button className="btn sm" onClick={() => send({ type: 'fcw:nav', go: 'back' })} aria-label="Back" disabled={!connected}>←</button>
-            <button className="btn sm" onClick={() => send({ type: 'fcw:nav', go: 'forward' })} aria-label="Forward" disabled={!connected}>→</button>
-            <button className="btn sm" onClick={() => (connected ? send({ type: 'fcw:nav', go: 'reload' }) : setSrc(src))} aria-label="Reload">↻</button>
-            <span className="url grow" title={cur.url}>{cur.url}</span>
-            <div className="seg" aria-label="Screen size">
-              {VIEWPORTS.map(([k, l]) => <button key={k} className={vp === k ? 'on' : ''} onClick={() => setVp(k)}>{l}</button>)}
-            </div>
-            <a className="btn sm" href={safeUrl(cur.url) || '#'} target="_blank" rel="noreferrer"><Icon n="ext" size={14} /> New tab</a>
-          </div>
-          <div className="stage-bar">
-            <div className="seg mode">
-              <button className={mode === 'browse' ? 'on' : ''} onClick={() => { setMode('browse'); setDraft(null) }}>Browse</button>
-              <button className={mode === 'mark' ? 'on mark' : ''} disabled={!connected} onClick={() => setMode('mark')}><Icon n="pin" size={15} /> Mark changes</button>
-            </div>
-            <label className="row small" style={{ gap: 6, color: '#cfcec8', cursor: 'pointer' }}>
-              <input type="checkbox" checked={showPins} onChange={(e) => setShowPins(e.target.checked)} /> Show dots
-            </label>
-            <span className="grow" />
-            <span className="small" style={{ color: connected ? '#9fd3b0' : '#a9a8a2' }}>
-              {connected === true ? '● Marking ready' : connected === null ? 'Connecting…' : '○ Not connected'}
-            </span>
-          </div>
+      <div className="live-head">
+        <div>
+          <div className="eyebrow">{client.company}</div>
+          <h1>Your website</h1>
+        </div>
+        <p className="muted small" style={{ margin: 0, maxWidth: '58ch' }}>
+          Use it as normal. Spot something? Switch on <b>Mark changes</b>, click it, say what to change. Dots stay as drafts until you send them.
+        </p>
+      </div>
 
-          {connected === false && <NotConnected isAdmin={isAdmin} site={src} />}
-          <div className="frame-wrap" style={{ width, maxWidth: '100%' }}>
-            <iframe ref={frame} key={nav.n} src={src} title={`${client.company} website`}
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"
-              allow="fullscreen; clipboard-write" />
-            {draft && <DraftPop d={draft} clientId={clientId} onClose={() => { setDraft(null); send({ type: 'fcw:clear-temp' }) }}
-              onSaved={(id) => { setDraft(null); send({ type: 'fcw:clear-temp' }); setActive(id); reload() }} />}
+      <div className="stage live-stage">
+        <div className="stage-bar">
+          <div className="seg mode">
+            <button className={mode === 'browse' ? 'on' : ''} onClick={() => { setMode('browse'); setDraft(null) }}>Browse</button>
+            <button className={mode === 'mark' ? 'on mark' : ''} onClick={() => setMode('mark')}><Icon n="pin" size={15} /> Mark changes</button>
           </div>
+          <button className="btn sm icon" onClick={() => send({ type: 'fcw:nav', go: 'back' })} aria-label="Back" disabled={!exact}>←</button>
+          <button className="btn sm icon" onClick={() => send({ type: 'fcw:nav', go: 'forward' })} aria-label="Forward" disabled={!exact}>→</button>
+          <button className="btn sm icon" onClick={() => (exact ? send({ type: 'fcw:nav', go: 'reload' }) : setSrc(src))} aria-label="Reload">↻</button>
+          <span className="url grow" title={cur.url}>{cur.url}</span>
+          <div className="seg" aria-label="Screen size">
+            {VIEWPORTS.map(([k, l]) => <button key={k} className={vp === k ? 'on' : ''} onClick={() => setVp(k)}>{l}</button>)}
+          </div>
+          <label className="row small" style={{ gap: 6, color: '#cfcec8', cursor: 'pointer' }}>
+            <input type="checkbox" checked={showPins} onChange={(e) => setShowPins(e.target.checked)} /> Dots
+          </label>
+          <button className={'btn sm' + (panel ? ' dark-on' : '')} onClick={() => setPanel(!panel)}>List · {here.length + elsewhere.length}</button>
+          <a className="btn sm icon" href={safeUrl(cur.url) || '#'} target="_blank" rel="noreferrer" aria-label="Open in new tab"><Icon n="ext" size={14} /></a>
         </div>
 
-        <aside className="card flat pins">
-          <div className="spread"><h3>On this page</h3><span className="small muted">{pathOf(cur.url)}</span></div>
-          {here.length === 0 ? <p className="small muted" style={{ margin: '6px 0 0' }}>No dots here yet. Switch on <b>Mark changes</b> and click anything.</p> : (
-            <div className="list">{here.map((r) => <PinRow key={r.id} r={r} n={numbered[r.id]} on={active === r.id} onClick={() => focusPin(r)} />)}</div>
+        <div className={'live-body' + (panel ? ' with-panel' : '')}>
+          <div className="frame-col">
+            {mode === 'mark' && (
+              <div className="markbar">
+                <b>Mark mode:</b> click anything on the page to leave a dot. Press <b>Browse</b> to use the site again.
+                {!exact && <span className="muted"> · Dots mark the spot on your screen. {isAdmin ? 'Add the FCW snippet for dots that stick to elements while scrolling.' : ''}</span>}
+              </div>
+            )}
+            <div className="frame-wrap" style={{ width, maxWidth: '100%' }}>
+              <iframe ref={frame} key={nav.n} src={src} title={`${client.company} website`}
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"
+                allow="fullscreen; clipboard-write" />
+              {!exact && (mode === 'mark' || (showPins && overlayPins.length > 0)) && (
+                <div className={'overlay-layer' + (mode === 'mark' ? ' on' : '')} onClick={mode === 'mark' ? onOverlayClick : undefined}
+                  onWheel={mode === 'mark' ? onWheel : undefined} style={passScroll ? { pointerEvents: 'none' } : null}>
+                  {showPins && overlayPins.map((r) => (
+                    <button key={r.id} className={'ov-pin ' + r.status + (active === r.id ? ' active' : '')} style={{ left: r.x + '%', top: r.y + '%' }}
+                      onClick={(e) => { e.stopPropagation(); setActive(r.id) }} title={r.title}>{numbered[r.id]}</button>
+                  ))}
+                  {draft?.overlay && <span className="ov-pin temp" style={{ left: draft.x + '%', top: draft.y + '%' }}>+</span>}
+                </div>
+              )}
+              {draft && <DraftPop d={draft} clientId={clientId} onClose={() => { setDraft(null); send({ type: 'fcw:clear-temp' }) }}
+                onSaved={(id) => { setDraft(null); send({ type: 'fcw:clear-temp' }); setActive(id); reload() }} />}
+            </div>
+            {isAdmin && connected === false && <SnippetHelp />}
+          </div>
+
+          {panel && (
+            <aside className="live-panel">
+              <div className="spread"><h3>On this page</h3><button className="btn ghost sm" onClick={() => setPanel(false)} aria-label="Hide list">✕</button></div>
+              {here.length === 0 ? <p className="small muted" style={{ margin: 0 }}>No dots here yet. Switch on <b>Mark changes</b> and click anything.</p> : (
+                <div className="list">{here.map((r) => <PinRow key={r.id} r={r} n={numbered[r.id]} on={active === r.id} onClick={() => focusPin(r)} />)}</div>
+              )}
+              {elsewhere.length > 0 && (
+                <>
+                  <h3 style={{ marginTop: 14 }}>Other pages</h3>
+                  <div className="list">{elsewhere.map((r) => <PinRow key={r.id} r={r} n={numbered[r.id]} page={pathOf(r.page_url)} on={active === r.id} onClick={() => focusPin(r)} />)}</div>
+                </>
+              )}
+              {activeReq && <ActiveCard r={activeReq} n={numbered[activeReq.id]} reload={reload} onClose={() => setActive(null)} />}
+            </aside>
           )}
-          {elsewhere.length > 0 && (
-            <>
-              <h3 style={{ marginTop: 18 }}>Other pages</h3>
-              <div className="list">{elsewhere.map((r) => <PinRow key={r.id} r={r} n={numbered[r.id]} page={pathOf(r.page_url)} on={active === r.id} onClick={() => focusPin(r)} />)}</div>
-            </>
-          )}
-          {activeReq && <ActiveCard r={activeReq} n={numbered[activeReq.id]} reload={reload} onClose={() => setActive(null)} />}
-        </aside>
+        </div>
       </div>
 
       {drafts.length > 0 && (
@@ -257,9 +285,10 @@ function DraftPop({ d, clientId, onClose, onSaved }) {
     const { data, error } = await sb.from('fcw_requests').insert({
       client_id: clientId, created_by: session.user.id, status: sendNow ? 'submitted' : 'draft',
       title: f.title.trim(), details: f.details, category: f.category, priority: f.priority,
-      page_url: String(d.page_url).slice(0, 2000), selector: String(d.selector || '').slice(0, 2000),
-      ox: +d.ox || 0, oy: +d.oy || 0, page_x: +d.page_x || 0, page_y: +d.page_y || 0, viewport_w: Math.round(+d.viewport_w || 0),
-      element_text: String(d.element_text || '').slice(0, 300),
+      page_url: String(d.page_url).slice(0, 2000), viewport_w: Math.round(+d.viewport_w || 0),
+      ...(d.overlay
+        ? { x: d.x, y: d.y }
+        : { selector: String(d.selector || '').slice(0, 2000), ox: +d.ox || 0, oy: +d.oy || 0, page_x: +d.page_x || 0, page_y: +d.page_y || 0, element_text: String(d.element_text || '').slice(0, 300) }),
     }).select('id').single()
     setBusy(false)
     if (report(error, sendNow ? 'Sent to FCW' : 'Dot saved as a draft')) onSaved(data.id)
@@ -286,31 +315,18 @@ function DraftPop({ d, clientId, onClose, onSaved }) {
   )
 }
 
-function NotConnected({ isAdmin, site }) {
+function SnippetHelp() {
   const [copied, setCopied] = useState(false)
   const [hidden, setHidden] = useState(false)
   if (hidden) return null
   const copy = async () => { try { await navigator.clipboard.writeText(SNIPPET); setCopied(true) } catch { toast('Select the code and copy it', true) } }
   return (
-    <div className="notconn">
-      <div className="card stack">
-        <div className="spread"><h2>{isAdmin ? 'Turn on marking for this site' : 'Marking isn’t switched on yet'}</h2><button className="btn ghost sm" onClick={() => setHidden(true)} aria-label="Dismiss">✕</button></div>
-        {isAdmin ? (
-          <>
-            <p className="small" style={{ margin: 0 }}>Add this one line to the client’s site, on every page. It’s invisible to visitors and only wakes up inside this portal.</p>
-            <pre className="code">{SNIPPET}</pre>
-            <div className="row"><button className="btn dark sm" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button></div>
-            <ol className="small" style={{ margin: 0, paddingLeft: 18 }}>
-              <li><b>Wix:</b> Settings → Custom Code → Add Custom Code → paste → All pages → Body – end. (Needs a premium plan with a connected domain.)</li>
-              <li><b>WordPress / others:</b> paste before <code>&lt;/body&gt;</code> in the theme footer or a header/footer plugin.</li>
-              <li>Publish the site, then press ↻ above.</li>
-            </ol>
-            <p className="small muted" style={{ margin: 0 }}>Still blank after that? The site may refuse to be shown inside other pages (X-Frame-Options / frame-ancestors) — allow this portal’s address in its settings.</p>
-          </>
-        ) : (
-          <p className="small" style={{ margin: 0 }}>FCW is still connecting your website. You can still browse it here, use <b>Screenshots</b>, or open it in a new tab: {safeUrl(site) && <a href={safeUrl(site)} target="_blank" rel="noreferrer">{site}</a>}</p>
-        )}
-      </div>
+    <div className="snippet card">
+      <div className="spread"><b>Optional: exact dots for this site</b><button className="btn ghost sm" onClick={() => setHidden(true)} aria-label="Dismiss">✕</button></div>
+      <p className="small muted" style={{ margin: 0 }}>
+        Marking already works. Add this line before <code>&lt;/body&gt;</code> on the site and dots will attach to the exact element, follow scrolling and record which page they're on. Visitors never see it.
+      </p>
+      <div className="row"><pre className="code grow">{SNIPPET}</pre><button className="btn dark sm" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></div>
     </div>
   )
 }
