@@ -31,13 +31,15 @@ export default function Auth() {
   return (
     <div className="auth">
       <section className="auth-art">
-        <img src="/fcw-logo-light.png" alt="FullCircleWali" style={{ width: 180, position: 'relative', zIndex: 1 }} />
-        <div className="stack" style={{ gap: 20 }}>
-          <div className="big">Your site.<br />Your changes.<br /><span>Sorted.</span></div>
-          <p>Point at anything on your website, tell us what to change, and track it to done. Messages, tasks and meetings with the FullCircleWali team — all in one place.</p>
+        <img src="/fcw-logo-light.png" alt="FullCircleWali" className="auth-logo" />
+        <div className="auth-copy">
+          <div className="big">Mark it.<br /><span>We build it.</span></div>
+          <p>Your website, your changes, tracked to done with FullCircleWali.</p>
         </div>
-        <img className="arcs" src="/fcw-mark-light.png" alt="" />
-        <p className="small" style={{ margin: 0 }}>Need help? Call or WhatsApp <a className="nowrap" href={FCW_WHATSAPP} target="_blank" rel="noreferrer" style={{ color: 'var(--bone)' }}>{FCW_PHONE}</a></p>
+        <div className="auth-foot">
+          <span>Need help? Call or WhatsApp <a className="nowrap" href={FCW_WHATSAPP} target="_blank" rel="noreferrer" style={{ color: 'var(--bone)' }}>{FCW_PHONE}</a></span>
+          <a href="https://unsplash.com/@roborobs" target="_blank" rel="noreferrer" className="credit">Photo: Robynne O / Unsplash</a>
+        </div>
       </section>
 
       <section className="auth-form">
