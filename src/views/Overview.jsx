@@ -1,5 +1,6 @@
 import React from 'react'
-import { useApp, useRows, Chip, REQ_STATUS, MEET_STATUS, TASK_STATUS, ago, fmtDateTime, Empty, Icon, safeUrl } from '../lib.jsx'
+import { useBalances, money } from './Invoices.jsx'
+import { useApp, useRows, Chip, REQ_STATUS, MEET_STATUS, TASK_STATUS, ago, fmtDate, fmtDateTime, Empty, Icon, safeUrl } from '../lib.jsx'
 
 const OPEN = ['submitted', 'in_progress', 'review']
 
@@ -9,6 +10,8 @@ export default function Overview() {
   const [tasks] = useRows('fcw_tasks', clientId || null)
   const [meets] = useRows('fcw_meetings', clientId || null, { order: 'starts_at', asc: true })
   const name = (id) => clients.find((c) => c.id === id)?.company || ''
+  const balances = useBalances(clientId)
+  const balList = Object.entries(balances).filter(([, b]) => b.due > 0.0005)
 
   const open = reqs.filter((r) => OPEN.includes(r.status))
   const drafts = reqs.filter((r) => r.status === 'draft')
@@ -33,7 +36,7 @@ export default function Overview() {
           </p>
         </div>
         <div className="row">
-          {client && <button className="btn primary" onClick={() => go('site')}><Icon n="pin" /> Mark up my site</button>}
+          {client && <button className="btn primary" onClick={() => go('site')}><Icon n="pin" /> {isAdmin ? 'Open site markup' : 'Mark up my site'}</button>}
           {client && <button className="btn" onClick={() => go('messages')}>Message {isAdmin ? 'client' : 'FCW'}</button>}
           {site && <a className="btn ghost" style={{ color: 'var(--bone)' }} href={site} target="_blank" rel="noreferrer"><Icon n="ext" size={16} /> Visit site</a>}
         </div>
@@ -46,6 +49,16 @@ export default function Overview() {
         <div className="stat"><div className="n">{openTasks.length}</div><div className="l">Open tasks</div></div>
         <div className="stat dark"><div className="n">{drafts.length}</div><div className="l">{isAdmin ? 'Client drafts (unsent)' : 'Drafts not sent yet'}</div></div>
       </div>
+
+      {balList.length > 0 && (
+        <div className="balbar">
+          <span className="muted small" style={{ fontWeight: 500 }}>{isAdmin ? 'Outstanding balance' : 'Balance to pay'}</span>
+          <span className="amt">{balList.map(([c, b]) => money(b.due, c)).join('  ·  ')}</span>
+          {balList.some(([, b]) => b.overdue > 0) && <span className="over">Some of this is overdue</span>}
+          <span className="grow" />
+          <button className="btn dark" onClick={() => go('invoices')}>{isAdmin ? 'View invoices' : 'View & pay'}</button>
+        </div>
+      )}
 
       {isAdmin && !clientId && (
         <section className="card">
@@ -118,7 +131,7 @@ export default function Overview() {
               <div className="list">
                 {openTasks.slice(0, 5).map((t) => (
                   <div key={t.id} className="li" onClick={() => go('tasks')}>
-                    <div className="grow"><div className="t">{t.title}</div><div className="small muted">{t.due_date ? 'Due ' + t.due_date : 'No due date'}{!clientId && ' · ' + name(t.client_id)}</div></div>
+                    <div className="grow"><div className="t">{t.title}</div><div className="small muted">{t.due_date ? 'Due ' + fmtDate(t.due_date) : 'No due date'}{!clientId && ' · ' + name(t.client_id)}</div></div>
                     <Chip k={t.status}>{TASK_STATUS[t.status]}</Chip>
                   </div>
                 ))}

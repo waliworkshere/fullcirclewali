@@ -9,6 +9,7 @@ import Messages from './views/Messages.jsx'
 import Tasks from './views/Tasks.jsx'
 import Meetings from './views/Meetings.jsx'
 import Clients from './views/Clients.jsx'
+import Invoices from './views/Invoices.jsx'
 
 const ROUTES = [
   { id: 'overview', label: 'Overview', icon: 'home', C: Overview },
@@ -17,6 +18,7 @@ const ROUTES = [
   { id: 'messages', label: 'Messages', icon: 'chat', C: Messages, needsClient: true },
   { id: 'tasks', label: 'Tasks', icon: 'check', C: Tasks },
   { id: 'meetings', label: 'Meetings', icon: 'cal', C: Meetings },
+  { id: 'invoices', label: 'Invoices & balance', icon: 'card', C: Invoices },
   { id: 'clients', label: 'Clients & access', icon: 'users', C: Clients, admin: true },
 ]
 

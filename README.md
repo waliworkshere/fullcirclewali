@@ -12,6 +12,7 @@ The FullCircleWali client portal. Clients sign in, mark exactly what they want c
 | **Messages** | Live chat with FCW | Live chat with each client |
 | **Tasks** | Add bigger jobs for FCW, with due dates and priority | Move tasks across To do / Doing / Done |
 | **Meetings** | Request a time, add to Google Calendar, cancel | Confirm with a Meet/Zoom link, decline, mark done, schedule directly |
+| **Invoices & balance** | See balance due, paid so far, every invoice with line items; pay via the attached PayPal link; tell FCW they've paid | Create invoices (line items, currency, due date, PayPal link), keep drafts hidden, record payments, void |
 | **Clients & access** | — | Add clients, give emails access, add FCW team members |
 
 ## Live-site marking (the marker widget)

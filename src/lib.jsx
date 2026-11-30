@@ -195,6 +195,7 @@ const P = {
   menu: 'M3 6h18M3 12h18M3 18h18',
   ext: 'M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3',
   plus: 'M12 5v14M5 12h14',
+  card: 'M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 10h18M7 15h3',
 }
 export function Icon({ n, size = 18 }) {
   return (

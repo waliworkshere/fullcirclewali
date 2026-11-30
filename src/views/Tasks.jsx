@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { sb } from '../supabase.js'
-import { useApp, useRows, Chip, Modal, TASK_STATUS, PRIORITIES, cap, report, toast, Icon, useConfirm } from '../lib.jsx'
+import { useApp, useRows, Chip, Modal, fmtDate, TASK_STATUS, PRIORITIES, cap, report, toast, Icon, useConfirm } from '../lib.jsx'
 
 const ORDER = ['todo', 'doing', 'done']
 
@@ -48,7 +48,7 @@ export default function Tasks() {
                   {t.details && <div className="small" style={{ whiteSpace: 'pre-wrap' }}>{t.details}</div>}
                   <div className="small muted">
                     {!clientId && name(t.client_id) + ' · '}
-                    {t.due_date ? <span style={overdue(t) ? { color: 'var(--verm-ink)', fontWeight: 600 } : null}>Due {t.due_date}{overdue(t) ? ' · overdue' : ''}</span> : 'No due date'}
+                    {t.due_date ? <span style={overdue(t) ? { color: 'var(--verm-ink)', fontWeight: 600 } : null}>Due {fmtDate(t.due_date)}{overdue(t) ? ' · overdue' : ''}</span> : 'No due date'}
                   </div>
                   {canChange(t) && (
                     <div className="row" style={{ gap: 6 }}>
