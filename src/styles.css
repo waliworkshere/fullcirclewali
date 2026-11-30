@@ -219,7 +219,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .modal { background: var(--paper); border-radius: 20px; width: min(560px, 100%); max-height: 92vh; overflow: auto; padding: 22px; display: grid; gap: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
 .drawer-wrap { place-items: stretch end; padding: 0; }
 .drawer { background: var(--paper); width: min(560px, 100vw); height: 100%; overflow: auto; padding: 24px; display: grid; gap: 18px; align-content: start; animation: slide .2s; }
-.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; z-index: 200; font-weight: 600; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.3); max-width: 90vw; }
+.toast { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; z-index: 200; font-weight: 600; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.3); max-width: 90vw; }
 .toast.err { background: #b3261e; }
 @keyframes fade { from { opacity: 0 } }
 @keyframes slide { from { transform: translateX(30px); opacity: 0 } }
@@ -227,3 +227,15 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .spinner { width: 28px; height: 28px; border: 3px solid var(--bone); border-top-color: var(--verm); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg) } }
 .center { min-height: 60vh; display: grid; place-items: center; }
+
+/* ---------- live site ---------- */
+.live { display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .live { grid-template-columns: minmax(0,1fr); } }
+.live-stage .url { min-width: 80px; }
+.seg.mode button { min-height: 38px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; }
+.seg.mode button.on.mark { background: var(--verm); color: #fff; }
+.seg button:disabled { opacity: .45; cursor: not-allowed; }
+.frame-wrap { position: relative; margin: 0 auto; background: #fff; border-radius: 8px; overflow: hidden; transition: width .2s; }
+.frame-wrap iframe { display: block; width: 100%; height: 76vh; min-height: 520px; border: 0; background: #fff; }
+.notconn .card { margin: 0 0 4px; }
+pre.code { margin: 0; padding: 12px 14px; background: var(--char); color: #f3c9b8; border-radius: 10px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }

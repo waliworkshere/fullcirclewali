@@ -7,12 +7,27 @@ The FullCircleWali client portal. Clients sign in, mark exactly what they want c
 | Area | Clients can | FCW team can |
 |---|---|---|
 | **Overview** | See open / in-progress / done changes, next meeting, open tasks | Same, across all clients, plus a per-client table |
-| **My site & markup** | Add pages (auto screenshot or upload), click to drop numbered pins, save drafts, send to FCW, browse the live site | Same for any client |
+| **My site & markup** | Use their real live site inside the portal; switch on *Mark changes* and click anything to drop a numbered dot; save drafts, send to FCW. Screenshots tab as a fallback | Same for any client |
 | **Change requests** | Track every request, edit drafts, discuss each one | Change status (Submitted → In progress → Ready for review → Done / Declined), reply |
 | **Messages** | Live chat with FCW | Live chat with each client |
 | **Tasks** | Add bigger jobs for FCW, with due dates and priority | Move tasks across To do / Doing / Done |
 | **Meetings** | Request a time, add to Google Calendar, cancel | Confirm with a Meet/Zoom link, decline, mark done, schedule directly |
 | **Clients & access** | — | Add clients, give emails access, add FCW team members |
+
+## Live-site marking (the marker widget)
+
+Each client site needs one line, added once on every page:
+
+```html
+<script src="https://fcw-client-services.vercel.app/fcw-widget.js" defer></script>
+```
+
+- **Wix:** Settings → Custom Code → Add Custom Code → All pages → Body – end (requires a premium plan with a connected domain).
+- **WordPress / others:** before `</body>` in the footer, or via a header/footer plugin.
+
+The script is inert for normal visitors. When the site is opened inside the portal it talks to the portal over `postMessage` (origin-checked both ways), draws the dots, and reports where the client clicked: page URL, a CSS selector for the element, the click offset inside it and the element's text. The portal saves the request — the widget never sees a login token.
+
+The site must allow being shown in a frame (no `X-Frame-Options: DENY` / restrictive `frame-ancestors`).
 
 ## Stack
 

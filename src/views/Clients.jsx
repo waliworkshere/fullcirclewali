@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { sb } from '../supabase.js'
 import { useApp, useRows, Chip, Modal, report, toast, safeUrl, Empty, Icon, useConfirm } from '../lib.jsx'
+import { SNIPPET } from './LiveSite.jsx'
 
 export default function Clients() {
   const { clients, reloadClients, setClientId, go } = useApp()
@@ -152,6 +153,13 @@ function ClientForm({ c, members, onClose, onDone }) {
             <button className="btn dark">Give access</button>
           </form>
           <p className="small muted" style={{ margin: 0 }}>Send them this link and ask them to choose “New here”: <b>{location.origin}</b></p>
+        </div>
+      )}
+      {id && (
+        <div className="stack" style={{ borderTop: '1px solid var(--line)', paddingTop: 16 }}>
+          <h3>Marker snippet for their website</h3>
+          <p className="small muted" style={{ margin: 0 }}>Paste once on every page of the site (Wix: Settings → Custom Code → All pages → Body – end). Visitors never see it; it only lets this portal show the live site with marker dots.</p>
+          <pre className="code">{SNIPPET}</pre>
         </div>
       )}
     </Modal>

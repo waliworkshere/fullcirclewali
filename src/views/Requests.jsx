@@ -64,7 +64,7 @@ export default function Requests() {
                 <tr key={r.id} className="click" onClick={() => open(r.id)}>
                   <td><b>{r.title}</b><div className="small muted">{r.category}</div></td>
                   {!clientId && <td>{name(r.client_id)}</td>}
-                  <td>{pages.find((p) => p.id === r.page_id)?.title || <span className="muted">—</span>}</td>
+                  <td>{pages.find((p) => p.id === r.page_id)?.title || (r.page_url ? (() => { try { const u = new URL(r.page_url); return u.pathname === '/' ? 'Home' : decodeURIComponent(u.pathname) } catch { return '—' } })() : <span className="muted">—</span>)}</td>
                   <td>{['high', 'urgent'].includes(r.priority) ? <Chip k={r.priority}>{cap(r.priority)}</Chip> : <span className="small">{cap(r.priority)}</span>}</td>
                   <td><Chip k={r.status}>{REQ_STATUS[r.status]}</Chip></td>
                   <td className="small muted nowrap">{ago(r.updated_at)}</td>
@@ -128,6 +128,14 @@ function RequestDrawer({ r, page, client, onClose, reload }) {
             <span className="pin" style={{ left: r.x + '%', top: `calc(${r.y}% + 15px)` }}><span><i>•</i></span></span>
           </div>
           <div className="small row" style={{ padding: '8px 12px', gap: 6 }}><Icon n="pin" size={14} /> Pinned on <b>{page.title}</b> — open in markup</div>
+        </button>
+      )}
+
+      {r.page_url && (
+        <button className="card flat" style={{ cursor: 'pointer', textAlign: 'left', border: '1px solid var(--line)', display: 'grid', gap: 4 }} onClick={() => go('site?pin=' + r.id)}>
+          <span className="small row" style={{ gap: 6 }}><Icon n="pin" size={14} /> Marked on <b>{(() => { try { const u = new URL(r.page_url); return u.pathname === '/' ? 'Home' : decodeURIComponent(u.pathname) } catch { return r.page_url } })()}</b></span>
+          {r.element_text && <span className="small muted">On: “{r.element_text}”</span>}
+          <span className="small" style={{ color: 'var(--verm-ink)', fontWeight: 600 }}>Show on the live site →</span>
         </button>
       )}
 

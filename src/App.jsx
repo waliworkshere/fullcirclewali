@@ -3,7 +3,7 @@ import { sb, FCW_PHONE, FCW_WHATSAPP } from './supabase.js'
 import { Ctx, Toaster, Icon, useRows } from './lib.jsx'
 import Auth, { SetPassword } from './views/Auth.jsx'
 import Overview from './views/Overview.jsx'
-import Markup from './views/Markup.jsx'
+import Site from './views/LiveSite.jsx'
 import Requests from './views/Requests.jsx'
 import Messages from './views/Messages.jsx'
 import Tasks from './views/Tasks.jsx'
@@ -12,7 +12,7 @@ import Clients from './views/Clients.jsx'
 
 const ROUTES = [
   { id: 'overview', label: 'Overview', icon: 'home', C: Overview },
-  { id: 'site', label: 'My site & markup', adminLabel: 'Site & markup', icon: 'pin', C: Markup, needsClient: true },
+  { id: 'site', label: 'My site & markup', adminLabel: 'Site & markup', icon: 'pin', C: Site, needsClient: true },
   { id: 'requests', label: 'Change requests', icon: 'list', C: Requests },
   { id: 'messages', label: 'Messages', icon: 'chat', C: Messages, needsClient: true },
   { id: 'tasks', label: 'Tasks', icon: 'check', C: Tasks },

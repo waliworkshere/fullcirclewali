@@ -5,7 +5,7 @@ import {
   safeUrl, screenshotUrl, Empty, Icon, useConfirm,
 } from '../lib.jsx'
 
-export default function Markup() {
+export function Screenshots({ embedded }) {
   const { client, clientId, isAdmin, go, session } = useApp()
   const [pages, reloadPages] = useRows('fcw_pages', clientId, { order: 'created_at', asc: true })
   const [reqs, reloadReqs] = useRows('fcw_requests', clientId, { order: 'created_at', asc: true })
@@ -39,16 +39,23 @@ export default function Markup() {
 
   return (
     <>
-      <div className="head">
-        <div>
-          <div className="eyebrow">{client?.company}</div>
-          <h1>Mark what you want changed</h1>
-          <p className="muted" style={{ margin: '8px 0 0', maxWidth: '62ch' }}>
-            Pick a page, click the exact spot on it, and describe the change. Pins stay as drafts until you send them to FCW.
-          </p>
+      {embedded ? (
+        <div className="spread">
+          <p className="muted small" style={{ margin: 0, maxWidth: '64ch' }}>For pages behind a login or sites not connected yet: add a screenshot and drop pins on it.</p>
+          <button className="btn dark" onClick={() => setAdding(true)}><Icon n="plus" /> Add a page</button>
         </div>
-        <button className="btn dark" onClick={() => setAdding(true)}><Icon n="plus" /> Add a page</button>
-      </div>
+      ) : (
+        <div className="head">
+          <div>
+            <div className="eyebrow">{client?.company}</div>
+            <h1>Mark what you want changed</h1>
+            <p className="muted" style={{ margin: '8px 0 0', maxWidth: '62ch' }}>
+                Pick a page, click the exact spot on it, and describe the change. Pins stay as drafts until you send them to FCW.
+            </p>
+          </div>
+          <button className="btn dark" onClick={() => setAdding(true)}><Icon n="plus" /> Add a page</button>
+        </div>
+      )}
 
       {pages.length === 0 ? (
         <div className="card">
