@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { sb, FCW_PHONE } from './supabase.js'
+import { sb, FCW_PHONE, FCW_WHATSAPP } from './supabase.js'
 import { Ctx, Toaster, Icon, useRows } from './lib.jsx'
 import Auth, { SetPassword } from './views/Auth.jsx'
 import Overview from './views/Overview.jsx'
@@ -175,7 +175,7 @@ function NotLinked({ email }) {
         <p className="muted" style={{ margin: 0 }}>
           <b>{email}</b> isn't linked to a client account yet. Ask the FCW team to add this email to your company, then refresh this page.
         </p>
-        <p className="small" style={{ margin: 0 }}>Call or WhatsApp FCW: <b className="nowrap">{FCW_PHONE}</b></p>
+        <p className="small" style={{ margin: 0 }}>Call or WhatsApp FCW: <a className="nowrap" href={FCW_WHATSAPP} target="_blank" rel="noreferrer"><b>{FCW_PHONE}</b></a></p>
         <div className="row">
           <button className="btn" onClick={() => location.reload()}>Refresh</button>
           <button className="btn dark" onClick={() => sb.auth.signOut()}>Sign out</button>

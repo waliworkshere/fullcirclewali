@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { sb, FCW_PHONE } from '../supabase.js'
+import { sb, FCW_PHONE, FCW_WHATSAPP } from '../supabase.js'
 
 export default function Auth() {
   const [mode, setMode] = useState('signin')
@@ -37,7 +37,7 @@ export default function Auth() {
           <p>Point at anything on your website, tell us what to change, and track it to done. Messages, tasks and meetings with the FullCircleWali team — all in one place.</p>
         </div>
         <img className="arcs" src="/fcw-mark-light.png" alt="" />
-        <p className="small" style={{ margin: 0 }}>Need help? Call or WhatsApp <span className="nowrap">{FCW_PHONE}</span></p>
+        <p className="small" style={{ margin: 0 }}>Need help? Call or WhatsApp <a className="nowrap" href={FCW_WHATSAPP} target="_blank" rel="noreferrer" style={{ color: 'var(--bone)' }}>{FCW_PHONE}</a></p>
       </section>
 
       <section className="auth-form">

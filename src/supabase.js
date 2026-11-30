@@ -9,4 +9,5 @@ export const sb = createClient(url, key, {
 })
 
 export const BUCKET = 'fcw-shots'
-export const FCW_PHONE = '+968 7810 0454'
+export const FCW_PHONE = '+968 7684 1032'
+export const FCW_WHATSAPP = 'https://wa.me/96876841032'
